@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Singla Grooming">
+<title>Singla Sweets — Staff Grooming</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh}
+  .app{max-width:480px;margin:0 auto;padding:0 0 100px}
+
+  /* HEADER */
+  .header{background:#fff;padding:16px;border-bottom:1px solid #e8e8e8;position:sticky;top:0;z-index:50}
+  .header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .brand{font-size:17px;font-weight:600;color:#1a1a1a}
+  .brand span{color:#1D9E75}
+  .date-pill{font-size:12px;color:#666;background:#f5f5f0;padding:4px 10px;border-radius:20px;border:1px solid #e0e0e0}
+  .outlet-select{width:100%;padding:9px 12px;border:1px solid #e0e0e0;border-radius:10px;font-size:14px;background:#fff;color:#1a1a1a;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+  /* STATS */
+  .stats-section{padding:12px 16px}
+  .stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .stat-card{background:#fff;border-radius:12px;padding:12px;text-align:center;border:1px solid #e8e8e8}
+  .stat-num{font-size:26px;font-weight:600;color:#1a1a1a}
+  .stat-num.pass{color:#1D9E75}
+  .stat-num.fail{color:#D85A30}
+  .stat-label{font-size:11px;color:#888;margin-top:2px}
+
+  /* ADD STAFF */
+  .section{padding:0 16px 12px}
+  .section-title{font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+  .add-row{display:flex;gap:8px}
+  .add-row input{flex:1;padding:10px 12px;border:1px solid #e0e0e0;border-radius:10px;font-size:14px;background:#fff;color:#1a1a1a}
+  .add-row input::placeholder{color:#aaa}
+  .add-row select{width:120px;padding:10px 8px;border:1px solid #e0e0e0;border-radius:10px;font-size:13px;background:#fff;color:#1a1a1a}
+  .add-btn{padding:10px 14px;background:#1a1a1a;border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap}
+
+  /* STAFF CARDS */
+  .staff-list{padding:0 16px;display:flex;flex-direction:column;gap:8px}
+  .staff-card{background:#fff;border-radius:14px;border:1px solid #e8e8e8;overflow:hidden}
+  .staff-header{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;user-select:none}
+  .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+  .av-pending{background:#f5f5f0;color:#888}
+  .av-pass{background:#E1F5EE;color:#085041}
+  .av-fail{background:#FAECE7;color:#712B13}
+  .staff-info{flex:1;min-width:0}
+  .staff-name{font-size:14px;font-weight:600;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .staff-role{font-size:12px;color:#888;margin-top:1px}
+  .status-pill{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;flex-shrink:0}
+  .pill-pending{background:#f5f5f0;color:#888}
+  .pill-pass{background:#E1F5EE;color:#085041}
+  .pill-fail{background:#FAECE7;color:#712B13}
+  .chevron{font-size:11px;color:#ccc;margin-left:4px;transition:transform 0.2s}
+  .chevron.open{transform:rotate(180deg)}
+
+  /* CHECKLIST PANEL */
+  .panel{display:none;border-top:1px solid #f0f0f0;padding:12px 14px}
+  .panel.open{display:block}
+  .check-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f5f5f5}
+  .check-item:last-of-type{border-bottom:none}
+  .check-label{flex:1;font-size:13px;color:#1a1a1a;line-height:1.3}
+  .toggle-wrap{display:flex;gap:4px;flex-shrink:0}
+  .tgl{font-size:11px;font-weight:600;padding:5px 11px;border-radius:20px;border:1px solid #e0e0e0;background:#f5f5f0;color:#888;cursor:pointer;transition:all 0.15s}
+  .tgl.active-pass{background:#E1F5EE;color:#085041;border-color:#5DCAA5}
+  .tgl.active-fail{background:#FAECE7;color:#712B13;border-color:#F0997B}
+
+  /* PHOTO + REMARK */
+  .photo-section{margin-top:12px;padding-top:12px;border-top:1px solid #f0f0f0}
+  .photo-label{font-size:12px;color:#888;margin-bottom:6px}
+  .upload-btn{width:100%;padding:10px;border:1.5px dashed #ddd;border-radius:10px;background:#fafafa;color:#888;font-size:13px;cursor:pointer;text-align:center}
+  .photo-thumb{width:100%;height:100px;object-fit:cover;border-radius:10px;border:1px solid #e8e8e8;margin-top:6px;display:none}
+  .remark-box{width:100%;margin-top:8px;padding:8px 12px;border:1px solid #e0e0e0;border-radius:10px;font-size:13px;color:#1a1a1a;background:#fff;resize:none;font-family:inherit}
+  .save-row{display:flex;gap:8px;margin-top:8px;align-items:center}
+  .save-btn{flex:1;padding:9px;background:#1D9E75;border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+  .del-btn{padding:9px 12px;background:#f5f5f0;border:1px solid #e0e0e0;border-radius:10px;font-size:13px;color:#D85A30;cursor:pointer}
+
+  /* BOTTOM BAR */
+  .bottom-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e8e8e8;padding:12px 16px;display:flex;gap:8px;max-width:480px;margin:0 auto}
+  .submit-btn{flex:1;padding:14px;background:#1a1a1a;border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+  .history-btn{padding:14px 16px;border:1px solid #e0e0e0;border-radius:12px;background:#fff;font-size:13px;cursor:pointer;color:#1a1a1a;font-weight:500}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:12px;font-size:13px;opacity:0;transition:all 0.3s;pointer-events:none;z-index:200;white-space:nowrap}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* HISTORY OVERLAY */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:flex-end;justify-content:center}
+  .overlay.open{display:flex}
+  .sheet{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:20px 16px;max-height:75vh;overflow-y:auto}
+  .sheet-title{font-size:17px;font-weight:600;margin-bottom:4px;color:#1a1a1a}
+  .sheet-sub{font-size:13px;color:#888;margin-bottom:16px}
+  .close-btn{float:right;background:none;border:none;font-size:20px;cursor:pointer;color:#aaa;margin-top:-4px}
+  .hist-row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f5f5f5}
+  .hist-av{width:34px;height:34px;border-radius:50%;background:#FAECE7;color:#712B13;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+  .hist-name{font-size:13px;font-weight:600;color:#1a1a1a}
+  .hist-fails{font-size:11px;color:#D85A30;margin-top:2px;line-height:1.4}
+  .hist-meta{font-size:11px;color:#aaa;margin-top:2px}
+  .empty-msg{text-align:center;padding:32px 16px;color:#aaa;font-size:14px}
+
+  /* REPORT MODAL */
+  .report-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:100;align-items:center;justify-content:center;padding:16px}
+  .report-overlay.open{display:flex}
+  .report-box{background:#fff;border-radius:16px;width:100%;max-width:440px;padding:20px}
+  .report-title{font-size:16px;font-weight:600;margin-bottom:12px;color:#1a1a1a}
+  .report-text{background:#f5f5f0;border-radius:10px;padding:12px;font-size:12px;font-family:monospace;white-space:pre-wrap;word-break:break-word;max-height:300px;overflow-y:auto;color:#1a1a1a;line-height:1.6}
+  .report-actions{display:flex;gap:8px;margin-top:12px}
+  .copy-btn{flex:1;padding:11px;background:#1D9E75;border:none;border-radius:10px;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+  .close-report-btn{padding:11px 14px;border:1px solid #e0e0e0;border-radius:10px;background:#fff;font-size:13px;cursor:pointer;color:#1a1a1a}
+
+  input[type="file"]{display:none}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-row">
+      <span class="brand">Singla <span>Sweets</span></span>
+      <span class="date-pill" id="today-date"></span>
+    </div>
+    <select class="outlet-select" id="outlet-select">
+      <option value="Dwarka">Dwarka outlet</option>
+      <option value="Tilak Nagar">Tilak Nagar outlet</option>
+      <option value="Madhu Vihar">Madhu Vihar outlet</option>
+      <option value="Indirapuram">Indirapuram outlet</option>
+    </select>
+  </div>
+
+  <div class="stats-section">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total</div></div>
+      <div class="stat-card"><div class="stat-num pass" id="s-pass">0</div><div class="stat-label">Pass</div></div>
+      <div class="stat-card"><div class="stat-num fail" id="s-fail">0</div><div class="stat-label">Fail</div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Staff add karo</div>
+    <div class="add-row">
+      <input type="text" id="new-name" placeholder="Staff ka naam..." />
+      <select id="new-role">
+        <option>Counter Staff</option>
+        <option>Kitchen</option>
+        <option>Delivery</option>
+        <option>Cashier</option>
+        <option>Supervisor</option>
+        <option>Guard</option>
+      </select>
+      <button class="add-btn" onclick="addStaff()">+ Add</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Aaj ki grooming check</div>
+  </div>
+  <div class="staff-list" id="staff-list"></div>
+</div>
+
+<div class="bottom-bar">
+  <button class="submit-btn" onclick="submitReport()">Submit report</button>
+  <button class="history-btn" onclick="openHistory()">History</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- History overlay -->
+<div class="overlay" id="hist-overlay">
+  <div class="sheet">
+    <button class="close-btn" onclick="closeHistory()">&#215;</button>
+    <div class="sheet-title">Fail records</div>
+    <div class="sheet-sub">Pichhle 30 din</div>
+    <div id="hist-list"></div>
+  </div>
+</div>
+
+<!-- Report overlay -->
+<div class="report-overlay" id="report-overlay">
+  <div class="report-box">
+    <div class="report-title">Daily grooming report</div>
+    <div class="report-text" id="report-text"></div>
+    <div class="report-actions">
+      <button class="copy-btn" onclick="copyReport()">Copy & share on WhatsApp</button>
+      <button class="close-report-btn" onclick="closeReport()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHECKS = [
+  "Uniform clean & ironed",
+  "Hair tied / cap worn",
+  "Nails trimmed & clean",
+  "No jewellery / watch",
+  "Footwear proper",
+  "Mask / gloves (if required)",
+  "Face washed & groomed"
+];
+
+let staff = JSON.parse(localStorage.getItem('sg_staff') || '[]');
+let history = JSON.parse(localStorage.getItem('sg_history') || '[]');
+let photos = {};
+
+function todayStr() {
+  return new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function initials(n) {
+  return n.trim().split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+}
+
+function getStatus(s) {
+  const checks = s.checks || {};
+  const keys = Object.keys(checks);
+  if (keys.length === 0) return 'pending';
+  const passes = keys.filter(k => checks[k] === 'pass').length;
+  return passes === CHECKS.length ? 'pass' : 'fail';
+}
+
+document.getElementById('today-date').textContent = todayStr();
+
+function render() {
+  const list = document.getElementById('staff-list');
+  if (staff.length === 0) {
+    list.innerHTML = '<div class="empty-msg">Koi staff nahi hai. Upar se add karo.</div>';
+    updateStats(); return;
+  }
+  list.innerHTML = staff.map((s, i) => {
+    const st = getStatus(s);
+    const avCls = st === 'pass' ? 'av-pass' : st === 'fail' ? 'av-fail' : 'av-pending';
+    const pillCls = st === 'pass' ? 'pill-pass' : st === 'fail' ? 'pill-fail' : 'pill-pending';
+    const pillTxt = st === 'pass' ? 'Pass' : st === 'fail' ? 'Fail' : 'Pending';
+    return `<div class="staff-card" id="card-${i}">
+      <div class="staff-header" onclick="toggle(${i})">
+        <div class="avatar ${avCls}">${initials(s.name)}</div>
+        <div class="staff-info">
+          <div class="staff-name">${s.name}</div>
+          <div class="staff-role">${s.role}</div>
+        </div>
+        <span class="status-pill ${pillCls}">${pillTxt}</span>
+        <span class="chevron" id="chev-${i}">&#9660;</span>
+      </div>
+      <div class="panel" id="panel-${i}">
+        ${CHECKS.map((c, ci) => {
+          const val = (s.checks || {})[ci];
+          return `<div class="check-item">
+            <span class="check-label">${c}</span>
+            <div class="toggle-wrap">
+              <button class="tgl ${val==='pass'?'active-pass':''}" onclick="setCheck(${i},${ci},'pass')">Pass</button>
+              <button class="tgl ${val==='fail'?'active-fail':''}" onclick="setCheck(${i},${ci},'fail')">Fail</button>
+            </div>
+          </div>`;
+        }).join('')}
+        <div class="photo-section">
+          <div class="photo-label">Photo proof (optional)</div>
+          <input type="file" accept="image/*" capture="environment" id="file-${i}" onchange="handlePhoto(${i},this)">
+          <button class="upload-btn" onclick="document.getElementById('file-${i}').click()">
+            ${photos[i] ? 'Photo uploaded — tap to change' : 'Camera se photo lo / gallery se upload karo'}
+          </button>
+          ${photos[i] ? `<img src="${photos[i]}" class="photo-thumb" style="display:block">` : ''}
+          <textarea class="remark-box" rows="2" placeholder="Koi remark ho toh likhein..." id="rem-${i}">${s.remark||''}</textarea>
+          <div class="save-row">
+            <button class="save-btn" onclick="saveOne(${i})">Save</button>
+            <button class="del-btn" onclick="deleteStaff(${i})">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+function toggle(i) {
+  const p = document.getElementById('panel-' + i);
+  const ch = document.getElementById('chev-' + i);
+  p.classList.toggle('open');
+  ch.classList.toggle('open');
+}
+
+function setCheck(si, ci, val) {
+  if (!staff[si].checks) staff[si].checks = {};
+  staff[si].checks[ci] = val;
+  save(); render();
+  setTimeout(() => {
+    const p = document.getElementById('panel-' + si);
+    if (p && !p.classList.contains('open')) {
+      p.classList.add('open');
+      document.getElementById('chev-' + si).classList.add('open');
+    }
+  }, 10);
+}
+
+function handlePhoto(si, inp) {
+  const file = inp.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    photos[si] = e.target.result;
+    render();
+    setTimeout(() => {
+      const p = document.getElementById('panel-' + si);
+      if (p) { p.classList.add('open'); document.getElementById('chev-' + si).classList.add('open'); }
+    }, 10);
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveOne(si) {
+  staff[si].remark = document.getElementById('rem-' + si).value;
+  save(); toast(staff[si].name + ' saved'); render();
+}
+
+function deleteStaff(si) {
+  if (!confirm(staff[si].name + ' ko remove karein?')) return;
+  staff.splice(si, 1);
+  delete photos[si];
+  save(); render();
+}
+
+function addStaff() {
+  const n = document.getElementById('new-name').value.trim();
+  const r = document.getElementById('new-role').value;
+  if (!n) { toast('Naam likhein pehle'); return; }
+  staff.push({ name: n, role: r, checks: {}, remark: '' });
+  document.getElementById('new-name').value = '';
+  save(); render();
+  toast(n + ' add ho gaye');
+}
+
+function updateStats() {
+  const t = staff.length;
+  const p = staff.filter(s => getStatus(s) === 'pass').length;
+  const f = staff.filter(s => getStatus(s) === 'fail').length;
+  document.getElementById('s-total').textContent = t;
+  document.getElementById('s-pass').textContent = p;
+  document.getElementById('s-fail').textContent = f;
+}
+
+function save() { localStorage.setItem('sg_staff', JSON.stringify(staff)); }
+function saveHist() { localStorage.setItem('sg_history', JSON.stringify(history)); }
+
+function submitReport() {
+  if (staff.length === 0) { toast('Koi staff nahi hai'); return; }
+  const outlet = document.getElementById('outlet-select').value;
+  const dt = todayStr();
+  const passes = staff.filter(s => getStatus(s) === 'pass');
+  const fails = staff.filter(s => getStatus(s) === 'fail');
+  const pending = staff.filter(s => getStatus(s) === 'pending');
+
+  if (pending.length > 0) {
+    if (!confirm(pending.length + ' staff pending hai. Phir bhi submit karein?')) return;
+  }
+
+  fails.forEach(s => {
+    const failedChecks = Object.entries(s.checks || {})
+      .filter(([, v]) => v === 'fail').map(([k]) => CHECKS[k]);
+    history.unshift({ name: s.name, role: s.role, outlet, date: dt, fails: failedChecks, remark: s.remark || '' });
+  });
+
+  if (history.length > 200) history = history.slice(0, 200);
+  saveHist();
+
+  const reportLines = [
+    `*Singla Sweets — Daily Grooming Report*`,
+    `📍 Outlet: ${outlet}`,
+    `📅 Date: ${dt}`,
+    ``,
+    `*Summary:*`,
+    `Total staff checked: ${staff.length}`,
+    `✅ Pass: ${passes.length}`,
+    `❌ Fail: ${fails.length}`,
+    `⏳ Pending: ${pending.length}`,
+  ];
+
+  if (fails.length > 0) {
+    reportLines.push(``, `*Fail details:*`);
+    fails.forEach(s => {
+      const fc = Object.entries(s.checks || {}).filter(([, v]) => v === 'fail').map(([k]) => CHECKS[k]);
+      reportLines.push(`- ${s.name} (${s.role}): ${fc.join(', ')}${s.remark ? ' | Note: ' + s.remark : ''}`);
+    });
+  }
+
+  if (passes.length > 0) {
+    reportLines.push(``, `*Pass:*`);
+    reportLines.push(passes.map(s => `- ${s.name}`).join('\n'));
+  }
+
+  document.getElementById('report-text').textContent = reportLines.join('\n');
+  document.getElementById('report-overlay').classList.add('open');
+
+  staff = []; save(); photos = {}; render();
+}
+
+function copyReport() {
+  const txt = document.getElementById('report-text').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    toast('Copied! WhatsApp pe paste karo');
+    setTimeout(() => closeReport(), 500);
+  }).catch(() => {
+    toast('Text select karke manually copy karo');
+  });
+}
+
+function closeReport() {
+  document.getElementById('report-overlay').classList.remove('open');
+}
+
+function openHistory() {
+  const list = document.getElementById('hist-list');
+  if (history.length === 0) {
+    list.innerHTML = '<div class="empty-msg">Abhi koi fail record nahi hai</div>';
+  } else {
+    list.innerHTML = history.slice(0, 60).map(h => `
+      <div class="hist-row">
+        <div class="hist-av">${initials(h.name)}</div>
+        <div style="flex:1;min-width:0">
+          <div class="hist-name">${h.name} <span style="font-weight:400;color:#888;font-size:12px">(${h.role})</span></div>
+          <div class="hist-fails">${(h.fails || []).join(' · ') || 'Multiple issues'}</div>
+          ${h.remark ? `<div style="font-size:11px;color:#888;margin-top:2px">Note: ${h.remark}</div>` : ''}
+          <div class="hist-meta">${h.date} — ${h.outlet}</div>
+        </div>
+      </div>`).join('');
+  }
+  document.getElementById('hist-overlay').classList.add('open');
+}
+
+function closeHistory() {
+  document.getElementById('hist-overlay').classList.remove('open');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+render();
+</script>
+</body>
+</html>
